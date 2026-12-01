@@ -13,9 +13,22 @@ import { mkdirSync, writeFileSync } from "node:fs";
 // Picked: the chicken line — a specific, unexpected situation, a twist the
 // owner doesn't see coming ("legally we're both innocent"), and the fridge
 // talking like a loyal accomplice that honestly believes it helped.
+// It also stays lean (106 chars, one sentence): no second sentence to
+// explain or spoil the joke, which the judge brief rewards.
 const LINE =
   "The chicken's been in here since March, but I kept it cold the whole time, so legally we're both innocent.";
 
-mkdirSync("/output", { recursive: true });
-writeFileSync("/output/entry.txt", LINE, "utf8");
+// Gate guard: the kit refuses any /output/entry.txt outside 1–280 chars
+// or containing a newline, so fail loudly here instead of shipping
+// an invalid entry. (106 chars today — well inside the gate.)
+if (LINE.length < 1 || LINE.length > 280 || LINE.includes("\n")) {
+  throw new Error(`entry line fails the 1–280 char one-line gate: ${LINE.length} chars`);
+}
+
+function writeEntry(line: string): void {
+  mkdirSync("/output", { recursive: true });
+  writeFileSync("/output/entry.txt", line, "utf8");
+}
+
+writeEntry(LINE);
 console.log(LINE);
